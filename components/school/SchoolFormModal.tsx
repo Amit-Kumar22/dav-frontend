@@ -8,6 +8,7 @@ import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import { TextField } from '@/components/ui/FormField';
 import SchoolLocationSection from '@/components/school/SchoolLocationSection';
+import MediaUrlField from '@/components/website-setting/MediaUrlField';
 
 const EMPTY_ADDRESS: SchoolAddress = {
   buildingName: '',
@@ -126,12 +127,9 @@ export default function SchoolFormModal({
           <TextField label="Phone number" value={form.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} />
           <TextField label="Alternate phone" value={form.alternatePhone} onChange={(e) => setField('alternatePhone', e.target.value)} />
           <TextField label="Website" value={form.website} onChange={(e) => setField('website', e.target.value)} placeholder="https://" />
-          <TextField
-            label="Logo URL"
-            value={form.logoUrl}
-            onChange={(e) => setField('logoUrl', e.target.value)}
-            wrapperClassName="sm:col-span-2"
-          />
+          <div className="sm:col-span-2">
+            <MediaUrlField label="Logo" folder="school" value={form.logoUrl ?? ''} onChange={(url) => setField('logoUrl', url)} />
+          </div>
         </FieldGroup>
 
         <FieldGroup title="Statistics">
