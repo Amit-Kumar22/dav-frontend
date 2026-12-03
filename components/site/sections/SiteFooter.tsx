@@ -6,6 +6,7 @@ import type { WebsiteContact, WebsiteSocialLink } from '@/lib/websiteSettingServ
 import type { WebsiteNavigationItem, WebsiteSetting } from '@/lib/freeService';
 import { socialIconPath } from '@/lib/siteContent';
 import SiteImage from '@/components/site/primitives/SiteImage';
+import { DAV_ABOUT_TEXT, DAV_DIARY_URL } from '@/lib/davDefaults';
 
 interface SiteFooterProps {
   setting: WebsiteSetting | null;
@@ -59,7 +60,7 @@ export default function SiteFooter({
           <p className="max-w-md text-sm leading-relaxed opacity-75">
             {[setting?.board && `Affiliated to ${setting.board}`, setting?.establishedYear && `Established ${setting.establishedYear}`]
               .filter(Boolean)
-              .join(' · ') || 'Nurturing curious minds and building strong foundations for tomorrow’s leaders.'}
+              .join(' · ') || DAV_ABOUT_TEXT}
           </p>
 
           {socials.length > 0 && (
@@ -96,6 +97,11 @@ export default function SiteFooter({
                 </a>
               </li>
             ))}
+            <li>
+              <a href={DAV_DIARY_URL} target="_blank" rel="noopener noreferrer" download className="inline-block transition-all hover:translate-x-0.5 hover:opacity-100">
+                Download Diary
+              </a>
+            </li>
             <li>
               <Link href="/login" className="inline-block transition-all hover:translate-x-0.5 hover:opacity-100">
                 Portal Login

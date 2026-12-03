@@ -31,6 +31,7 @@ import {
   type SectionMap,
   type SiteSectionKey,
 } from '@/lib/siteContent';
+import { DAV_ABOUT_TEXT, withDavDefaults } from '@/lib/davDefaults';
 
 // ─── The public site's one data layer ────────────────────────────────────────
 // Every template renders from this hook. The CMS semantics live here and only
@@ -118,7 +119,7 @@ export function orderBlocks(
 
 export function useSiteContent(): SiteContentView {
   const { theme } = useTheme();
-  const [content, setContent] = useState<WebsiteContent>(EMPTY_WEBSITE_CONTENT);
+  const [cmsContent, setContent] = useState<WebsiteContent>(EMPTY_WEBSITE_CONTENT);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -131,6 +132,8 @@ export function useSiteContent(): SiteContentView {
   }, []);
 
   return useMemo(() => {
+    // DAV's built-in details fill whatever the CMS hasn't configured yet.
+    const content = withDavDefaults(cmsContent);
     const sections = buildSectionMap(content.sections);
 
     const navItems = activeSorted(content.navigationItems);
@@ -160,7 +163,7 @@ export function useSiteContent(): SiteContentView {
       about: sectionCopy(sections, 'ABOUT', {
         eyebrow: 'About Us',
         title: establishedYear ? `Excellence in Education Since ${establishedYear}` : 'Excellence in Education',
-        description: '',
+        description: DAV_ABOUT_TEXT,
       }),
       statistics: sectionCopy(sections, 'STATISTICS', { eyebrow: '', title: '', description: '' }),
       toppers: sectionCopy(sections, 'TOPPERS', {
@@ -170,8 +173,8 @@ export function useSiteContent(): SiteContentView {
           : 'Our Toppers',
         description: '',
       }),
-      gallery: sectionCopy(sections, 'GALLERY', { eyebrow: 'Campus Life', title: 'Gallery', description: '' }),
-      whyChoose: sectionCopy(sections, 'WHY_CHOOSE', { eyebrow: '', title: 'Why Choose Us?', description: '' }),
+      gallery: sectionCopy(sections, 'GALLERY', { eyebrow: 'Gallery', title: 'Moments That Matter', description: '' }),
+      whyChoose: sectionCopy(sections, 'WHY_CHOOSE', { eyebrow: 'Academics', title: 'Why Choose DAV?', description: '' }),
       testimonials: sectionCopy(sections, 'TESTIMONIALS', {
         eyebrow: 'Testimonials',
         title: 'What Parents Say',
@@ -238,5 +241,5 @@ export function useSiteContent(): SiteContentView {
       },
       order: (key, fallback) => sectionOrder(sections, key, fallback),
     };
-  }, [content, loading, theme.companyName]);
+  }, [cmsContent, loading, theme.companyName]);
 }

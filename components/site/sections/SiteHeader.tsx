@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, GraduationCap, Menu, X } from 'lucide-react';
+import { ArrowRight, Download, GraduationCap, Menu, X } from 'lucide-react';
 import type { WebsiteHeader } from '@/lib/websiteSettingService';
 import type { WebsiteNavigationItem } from '@/lib/freeService';
 import SiteImage from '@/components/site/primitives/SiteImage';
+import { DAV_DIARY_URL } from '@/lib/davDefaults';
 
 interface SiteHeaderProps {
   header: WebsiteHeader | null;
@@ -82,6 +83,15 @@ export default function SiteHeader({ header, navItems, schoolName, tagline, navA
         </nav>
 
         <div className={`flex items-center gap-2 ${centerNav ? 'xl:justify-end' : ''}`}>
+          <a
+            href={DAV_DIARY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            download
+            className="hidden items-center gap-1.5 rounded-full border border-current/25 px-4 py-2.5 text-[13px] font-bold uppercase tracking-wide opacity-90 transition-all hover:-translate-y-0.5 hover:opacity-100 md:inline-flex"
+          >
+            <Download size={15} /> Diary
+          </a>
           {/* The portal sign-in, not the CMS enquiry CTA — that one still runs
               the announcement/about/why-choose buttons further down the page. */}
           <Link
@@ -122,6 +132,16 @@ export default function SiteHeader({ header, navItems, schoolName, tagline, navA
                 {item.label}
               </a>
             ))}
+            <a
+              href={DAV_DIARY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded px-2 py-2 font-medium uppercase tracking-wide opacity-90 transition-colors hover:bg-current/10 hover:opacity-100"
+            >
+              <Download size={15} /> Download Diary
+            </a>
             <Link
               href="/login"
               onClick={() => setOpen(false)}

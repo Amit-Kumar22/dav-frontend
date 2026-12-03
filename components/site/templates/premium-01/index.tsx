@@ -3,6 +3,7 @@
 import AboutSection from '@/components/site/sections/AboutSection';
 import AdmissionCta from '@/components/site/sections/AdmissionCta';
 import AnnouncementBar from '@/components/site/sections/AnnouncementBar';
+import DavInfoSections from '@/components/site/sections/DavInfoSections';
 import FeatureStrip from '@/components/site/sections/FeatureStrip';
 import FloatingWidgets from '@/components/site/sections/FloatingWidgets';
 import GallerySection from '@/components/site/sections/GallerySection';
@@ -77,7 +78,8 @@ export default function Premium01Template({ site }: SiteTemplateProps) {
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-5">
           {/* min-w-0: without it a grid item's auto minimum lets the panels'
               content widen the track past the viewport on phones. */}
-          <div className="min-w-0 lg:col-span-2">
+          {/* Without testimonials beside it, "why choose us" takes the full row. */}
+          <div className={`min-w-0 ${site.shows.TESTIMONIALS ? 'lg:col-span-2' : 'lg:col-span-5'}`}>
             {site.shows.WHY_CHOOSE && (
               <WhyChooseSection
                 points={site.whyChoosePoints}
@@ -89,11 +91,11 @@ export default function Premium01Template({ site }: SiteTemplateProps) {
               />
             )}
           </div>
-          <div className="min-w-0 lg:col-span-3">
-            {site.shows.TESTIMONIALS && (
+          {site.shows.TESTIMONIALS && (
+            <div className="min-w-0 lg:col-span-3">
               <TestimonialsSection testimonials={site.testimonials} copy={site.copy.testimonials} layout="panel" />
-            )}
-          </div>
+            </div>
+          )}
         </div>
       ),
     });
@@ -130,6 +132,7 @@ export default function Premium01Template({ site }: SiteTemplateProps) {
         {orderBlocks(blocks, site.order).map((block) => (
           <div key={block.id}>{block.node}</div>
         ))}
+        <DavInfoSections />
       </main>
 
       <SiteFooter

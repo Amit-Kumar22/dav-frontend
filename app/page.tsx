@@ -2,6 +2,7 @@
 
 import { useTheme } from '@/contexts/ThemeContext';
 import SiteSkeleton from '@/components/site/sections/SiteSkeleton';
+import AdmissionPopup from '@/components/site/sections/AdmissionPopup';
 import { resolveTemplateKey, TEMPLATES } from '@/components/site/templates/registry';
 import { useSiteContent } from '@/components/site/useSiteContent';
 
@@ -25,5 +26,10 @@ export default function Home() {
   // Looked up from the registry's module-level map, so the component identity
   // is stable and switching themes swaps templates without remounting the page.
   const Template = TEMPLATES[resolveTemplateKey(theme.themeType)];
-  return <Template site={site} />;
+  return (
+    <>
+      <Template site={site} />
+      <AdmissionPopup />
+    </>
+  );
 }
