@@ -12,6 +12,7 @@ import { apiErrorMessage } from '@/lib/api';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import { CheckboxField, TextField } from '@/components/ui/FormField';
+import MediaUrlField from './MediaUrlField';
 
 function toFormState(item: WebsiteHeader | null): WebsiteHeaderPayload {
   if (!item) {
@@ -74,7 +75,7 @@ export default function WebsiteHeaderFormModal({
       }
     >
       <form id="website-header-form" onSubmit={handleSubmit} className="grid gap-3.5">
-        <TextField label="Logo URL" required value={form.logoUrl} onChange={(e) => setField('logoUrl', e.target.value)} />
+        <MediaUrlField label="Logo" required folder="logo" value={form.logoUrl} onChange={(url) => setField('logoUrl', url)} />
         <TextField label="Logo alt text" value={form.logoAlt} onChange={(e) => setField('logoAlt', e.target.value)} />
         <div className="grid grid-cols-2 gap-3.5">
           <TextField label="CTA label" value={form.ctaLabel} onChange={(e) => setField('ctaLabel', e.target.value)} />

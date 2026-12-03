@@ -12,6 +12,7 @@ import { apiErrorMessage } from '@/lib/api';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import { CheckboxField, TextField } from '@/components/ui/FormField';
+import MediaUrlField from './MediaUrlField';
 
 const TYPE_SUGGESTIONS = ['IMAGE', 'VIDEO'];
 
@@ -82,7 +83,7 @@ export default function WebsiteGalleryItemFormModal({
     >
       <form id="website-gallery-item-form" onSubmit={handleSubmit} className="grid gap-3.5">
         <TextField label="Title" required value={form.title} onChange={(e) => setField('title', e.target.value)} />
-        <TextField label="Image/Video URL" required value={form.imageUrl} onChange={(e) => setField('imageUrl', e.target.value)} />
+        <MediaUrlField label="Image / Video" required allowVideo folder="gallery" value={form.imageUrl} onChange={(url) => setField('imageUrl', url)} />
         <div className="grid grid-cols-3 gap-3.5">
           <TextField label="Category" value={form.category} onChange={(e) => setField('category', e.target.value)} />
           <TextField label="Type" list="website-gallery-type-options" value={form.type} onChange={(e) => setField('type', e.target.value)} />

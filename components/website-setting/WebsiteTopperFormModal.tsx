@@ -12,6 +12,7 @@ import { apiErrorMessage } from '@/lib/api';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import { CheckboxField, TextField } from '@/components/ui/FormField';
+import MediaUrlField from './MediaUrlField';
 
 function toFormState(item: WebsiteTopper | null): WebsiteTopperPayload {
   if (!item) {
@@ -79,7 +80,7 @@ export default function WebsiteTopperFormModal({
           <TextField label="Name" required value={form.name} onChange={(e) => setField('name', e.target.value)} />
           <TextField label="Rank" type="number" min={1} value={form.rank} onChange={(e) => setField('rank', Number(e.target.value))} />
         </div>
-        <TextField label="Photo URL" value={form.photoUrl} onChange={(e) => setField('photoUrl', e.target.value)} />
+        <MediaUrlField label="Photo" folder="toppers" value={form.photoUrl} onChange={(url) => setField('photoUrl', url)} />
         <div className="grid grid-cols-3 gap-3.5">
           <TextField
             label="Percentage"

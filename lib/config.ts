@@ -395,6 +395,9 @@ export const API_ENDPOINTS = {
     // roster row.
     USER_TODAY: (userId: number) => `/v1/api/attendance/user-today/user/${userId}`,
   },
+  // Generic media upload (multipart, `file` + optional `folder`) — returns
+  // { result: { url } }. Used by admin forms that store an image/video URL.
+  FILE_UPLOAD: '/v1/files/upload',
   // Personal documents (Aadhaar, TC, certificates…). CREATE/UPDATE are
   // multipart/form-data; CREATE always files the document under the caller's
   // own account. LIST is the admin-side cross-user search (filter by userId),

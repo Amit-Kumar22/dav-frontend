@@ -12,6 +12,7 @@ import { apiErrorMessage } from '@/lib/api';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import { CheckboxField, TextareaField, TextField } from '@/components/ui/FormField';
+import MediaUrlField from './MediaUrlField';
 
 function toFormState(item: WebsiteHeroSlide | null): WebsiteHeroSlidePayload {
   if (!item) {
@@ -83,10 +84,11 @@ export default function WebsiteHeroSlideFormModal({
       }
     >
       <form id="website-hero-slide-form" onSubmit={handleSubmit} className="grid gap-3.5">
-        <TextField
-          label="Background image URL"
+        <MediaUrlField
+          label="Background image"
+          folder="hero"
           value={form.backgroundImageUrl}
-          onChange={(e) => setField('backgroundImageUrl', e.target.value)}
+          onChange={(url) => setField('backgroundImageUrl', url)}
         />
         <div className="grid grid-cols-2 gap-3.5">
           <TextField label="Badge" value={form.badge} onChange={(e) => setField('badge', e.target.value)} />
