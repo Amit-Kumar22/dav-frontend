@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SQR School",
-  description: "SQR School — a modern, role-based school management portal.",
+  title: "DAV School",
+  description: "DAV School — a modern, role-based school management portal.",
 };
 
 export default function RootLayout({

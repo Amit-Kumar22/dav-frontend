@@ -13,7 +13,7 @@ export const DEFAULT_THEME: Theme = {
   id: 0,
   themeName: 'Prestige Indigo',
   themeType: 'SYSTEM',
-  companyName: 'SQR School',
+  companyName: 'DAV School',
   primaryColor: '#4F46E5',
   secondaryColor: '#1E1B4B',
   backgroundColor: '#F8FAFC',

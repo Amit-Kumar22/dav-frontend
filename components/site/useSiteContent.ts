@@ -147,7 +147,7 @@ export function useSiteContent(): SiteContentView {
     const photos = galleryItems.filter((item) => (item.type ?? '').toUpperCase() !== 'VIDEO');
     const video = galleryItems.find((item) => (item.type ?? '').toUpperCase() === 'VIDEO');
 
-    const schoolName = content.setting?.schoolName?.trim() || theme.companyName || 'SQR School';
+    const schoolName = content.setting?.schoolName?.trim() || theme.companyName || 'DAV School';
     const establishedYear = content.setting?.establishedYear;
 
     const copy: SiteContentView['copy'] = {

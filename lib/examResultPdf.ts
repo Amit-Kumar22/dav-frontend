@@ -498,10 +498,10 @@ export async function downloadExamResultPdf(params: ExamResultPdfParams) {
   doc.setProperties({
     title: `Exam Result Marksheet - ${studentName}`,
     subject: 'Student Progress Report Card',
-    creator: params.schoolName || 'SQR School',
+    creator: params.schoolName || 'DAV School',
   });
 
-  new ExamResultCardDocument(doc, params.schoolName || 'SQR School').generate(params);
+  new ExamResultCardDocument(doc, params.schoolName || 'DAV School').generate(params);
 
   const safeName = studentName.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
   const safeExam = (params.exam?.title || params.result.examTitle || 'Exam').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
@@ -518,7 +518,7 @@ export interface BroadsheetPdfParams {
 
 export async function downloadExamResultsBroadsheetPdf(params: BroadsheetPdfParams) {
   const { jsPDF: JsPdf } = await import('jspdf');
-  const { results, students, exam, subject, schoolName = 'SQR School' } = params;
+  const { results, students, exam, subject, schoolName = 'DAV School' } = params;
 
   // Landscape for broadsheet
   const doc = new JsPdf({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });

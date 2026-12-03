@@ -104,7 +104,7 @@ export default function StaffStudentAdmissionPage() {
     setDownloadingId(student.id);
     setError('');
     try {
-      await downloadAdmissionFormPdf(student, theme.companyName || 'SQR School');
+      await downloadAdmissionFormPdf(student, theme.companyName || 'DAV School');
     } catch (err) {
       setError(apiErrorMessage(err, 'Could not generate the admission form PDF.'));
     } finally {

@@ -108,7 +108,7 @@ export default function CollectFeeTab() {
     setDownloadingId(fee.id);
     setError('');
     try {
-      await downloadFeeReceiptPdf({ fee, schoolName: theme.companyName || 'SQR School' });
+      await downloadFeeReceiptPdf({ fee, schoolName: theme.companyName || 'DAV School' });
     } catch (err) {
       setError(apiErrorMessage(err, 'Could not generate fee receipt PDF.'));
     } finally {

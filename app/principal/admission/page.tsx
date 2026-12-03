@@ -291,7 +291,7 @@ export default function AdmissionFormPage() {
               <div className="min-w-0">
                 <p className="text-[9px] font-bold tracking-[0.24em] text-brand-200/80 uppercase">Admission Portal</p>
                 <h1 className="truncate text-xl font-extrabold tracking-wide sm:text-2xl">
-                  {theme.companyName || 'SQR School'}
+                  {theme.companyName || 'DAV School'}
                 </h1>
                 <p className="text-[10px] font-medium tracking-[0.16em] text-white/55 uppercase">
                   CBSE Affiliated Senior Secondary School

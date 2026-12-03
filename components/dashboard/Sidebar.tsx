@@ -57,7 +57,7 @@ export default function Sidebar({ role, open, collapsed, onToggleCollapsed, onCl
               <GraduationCap size={20} />
             </span>
             <div className={`min-w-0 leading-tight ${collapsed ? 'lg:hidden' : ''}`}>
-              <p className="truncate text-[15px] font-bold tracking-wide text-white">{theme.companyName || 'SQR School'}</p>
+              <p className="truncate text-[15px] font-bold tracking-wide text-white">{theme.companyName || 'DAV School'}</p>
               <p className="truncate text-[11px] font-medium text-brand-200/70">{ROLE_LABELS[role]} Panel</p>
             </div>
           </div>

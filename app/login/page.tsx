@@ -116,7 +116,7 @@ export default function LoginPage() {
           <span className="flex h-9 w-9 items-center justify-center rounded-md bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-premium-sm">
             <GraduationCap size={20} />
           </span>
-          <span>{theme.companyName || 'SQR School'}</span>
+          <span>{theme.companyName || 'DAV School'}</span>
         </Link>
 
         <div className="animate-fade-in-up relative max-w-md">
@@ -148,7 +148,7 @@ export default function LoginPage() {
         </div>
 
         <p className="relative text-xs text-white/50">
-          © {new Date().getFullYear()} {theme.companyName || 'SQR School'}
+          © {new Date().getFullYear()} {theme.companyName || 'DAV School'}
         </p>
       </div>
 
@@ -187,7 +187,7 @@ export default function LoginPage() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@sqrschool.edu"
+                    placeholder="you@davschool.org"
                     className="h-11 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-10 text-sm text-slate-700 shadow-premium-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 focus:outline-none"
                   />
                 </div>

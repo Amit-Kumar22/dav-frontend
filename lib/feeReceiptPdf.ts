@@ -350,7 +350,7 @@ class FeeReceiptDocument {
     doc.setFontSize(5.8);
     this.setColor(COLORS.muted, 'text');
     const terms = [
-      '1. This receipt is computer-generated and serves as official proof of fee deposition for SQR School.',
+      '1. This receipt is computer-generated and serves as official proof of fee deposition for DAV School.',
       '2. All fees once remitted are non-refundable and non-transferable under any circumstances.',
       '3. In case of payment via Cheque / Bank Transfer, the receipt is valid subject to actual realization in bank.',
       '4. Please retain this receipt securely for tax filing and academic verification purposes.',
@@ -440,10 +440,10 @@ export async function downloadFeeReceiptPdf(params: FeeReceiptPdfParams) {
   doc.setProperties({
     title: `Fee Receipt - ${studentName}`,
     subject: 'Student Fee Deposition Receipt',
-    creator: params.schoolName || 'SQR School',
+    creator: params.schoolName || 'DAV School',
   });
 
-  new FeeReceiptDocument(doc, params.schoolName || 'SQR School').generate(params.fee);
+  new FeeReceiptDocument(doc, params.schoolName || 'DAV School').generate(params.fee);
 
   const safeName = studentName.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
   const receiptNo = `REC-${params.fee.id}`;
