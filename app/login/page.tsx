@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  Briefcase,
   Eye,
   EyeOff,
   GraduationCap,
@@ -14,8 +13,6 @@ import {
   Mail,
   ShieldCheck,
   Sparkles,
-  Users,
-  UserCog,
 } from 'lucide-react';
 import { apiErrorMessage, loginUser, getProfile } from '@/lib/api';
 import { setAuthToken, setUser, getDashboardByRole, getUserRole, isAuthenticated } from '@/lib/auth';
@@ -25,19 +22,6 @@ const HIGHLIGHTS = [
   'One login for every role — admin, principal, teacher, staff and student',
   'Real-time dashboards built for each panel',
   'Bank-grade session security, always encrypted',
-];
-
-// Demo accounts for the shared evaluation environment — one per panel, all on
-// the same password. Picking one fills the form rather than signing in, so the
-// sign-in button still confirms the choice.
-const DEMO_PASSWORD = '12345';
-
-const DEMO_ACCOUNTS = [
-  // { role: 'Super Admin', email: 'super-admin@gmail.com', icon: ShieldCheck },
-  { role: 'Principal', email: 'admin@gmail.com', icon: Briefcase },
-  { role: 'Teacher', email: 'kavita.joshi@yopmail.com', icon: UserCog },
-  { role: 'Student', email: 'aarav@gvs.edu', icon: GraduationCap },
-  { role: 'Parent', email: 'rajesh@gmail.com', icon: Users },
 ];
 
 export default function LoginPage() {
@@ -56,12 +40,6 @@ export default function LoginPage() {
       if (role) router.replace(getDashboardByRole(role));
     }
   }, [router]);
-
-  const fillDemoAccount = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setPassword(DEMO_PASSWORD);
-    setError('');
-  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -235,48 +213,6 @@ export default function LoginPage() {
                 {loading ? 'Signing in…' : 'Sign In'}
               </button>
             </form>
-
-            <div className="mt-7 border-t border-slate-200 pt-5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                  <Sparkles size={14} className="text-brand-600" /> Demo accounts
-                </p>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-500">
-                  Password: {DEMO_PASSWORD}
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">Pick a role to fill the form, then sign in.</p>
-
-              <div className="mt-3 grid gap-2">
-                {DEMO_ACCOUNTS.map(({ role, email: demoEmail, icon: Icon }) => {
-                  const selected = email === demoEmail && password === DEMO_PASSWORD;
-                  return (
-                    <button
-                      key={demoEmail}
-                      type="button"
-                      onClick={() => fillDemoAccount(demoEmail)}
-                      className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-all hover:-translate-y-0.5 ${
-                        selected
-                          ? 'border-brand-500 bg-brand-50 shadow-glow-brand'
-                          : 'border-slate-200 bg-white hover:border-brand-300 hover:shadow-premium-sm'
-                      }`}
-                    >
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
-                          selected ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'
-                        }`}
-                      >
-                        <Icon size={15} />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-slate-900">{role}</span>
-                        <span className="block truncate text-[11px] text-slate-500">{demoEmail}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
             <p className="mt-6 text-center text-xs text-slate-400 lg:text-left">
               Having trouble signing in? Contact your school administrator.
