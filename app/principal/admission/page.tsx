@@ -17,6 +17,7 @@ import {
   Camera,
   CheckCircle2,
   ChevronDown,
+  Loader2,
   MapPin,
   Save,
   School,
@@ -27,6 +28,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { apiErrorMessage } from '@/lib/api';
+import { IMAGE_ACCEPT, uploadMedia } from '@/lib/fileUploadService';
 import { createAdmissionForm, type AdmissionFormPayload } from '@/lib/studentService';
 import { getClasses, type SchoolClass } from '@/lib/classService';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -163,6 +165,7 @@ export default function AdmissionFormPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [photoError, setPhotoError] = useState('');
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
@@ -181,13 +184,15 @@ export default function AdmissionFormPage() {
   const completedRequired = requiredChecks.filter(Boolean).length;
   const progress = Math.round((completedRequired / requiredChecks.length) * 100);
 
-  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
+  // The photo is uploaded as soon as it's picked; the form then carries only
+  // its URL (the student record stores a URL, not the image itself).
+  const handlePhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setPhotoError('Please choose an image file.');
+    if (!IMAGE_ACCEPT.split(',').includes(file.type)) {
+      setPhotoError('Please choose a JPG, PNG, WEBP or GIF image.');
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
@@ -196,9 +201,14 @@ export default function AdmissionFormPage() {
     }
 
     setPhotoError('');
-    const reader = new FileReader();
-    reader.onload = () => setField('photo', typeof reader.result === 'string' ? reader.result : '');
-    reader.readAsDataURL(file);
+    setPhotoUploading(true);
+    try {
+      setField('photo', await uploadMedia(file, 'admission'));
+    } catch (err) {
+      setPhotoError(apiErrorMessage(err, 'Photo upload failed. Please try again.'));
+    } finally {
+      setPhotoUploading(false);
+    }
   };
 
   useEffect(() => {
@@ -229,6 +239,7 @@ export default function AdmissionFormPage() {
     if (!form.gender) return setError('Please select the gender.');
     if (!form.fatherName.trim()) return setError("Please enter the father's name.");
     if (!form.motherName.trim()) return setError("Please enter the mother's name.");
+    if (photoUploading) return setError('Please wait for the photograph to finish uploading.');
 
     setSaving(true);
     try {
@@ -471,10 +482,16 @@ export default function AdmissionFormPage() {
                   <button
                     type="button"
                     onClick={() => photoInputRef.current?.click()}
+                    disabled={photoUploading}
                     title="Upload photograph"
                     className="group relative flex aspect-[3.5/4.5] w-36 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 transition-colors hover:border-brand-400 hover:bg-brand-50/50 lg:w-full"
                   >
-                    {form.photo ? (
+                    {photoUploading ? (
+                      <span className="flex flex-col items-center gap-2 text-brand-600">
+                        <Loader2 size={20} className="animate-spin" />
+                        <span className="text-[10px] font-bold tracking-wide uppercase">Uploading…</span>
+                      </span>
+                    ) : form.photo ? (
                       <Image
                         src={form.photo}
                         alt="Applicant photograph"
@@ -495,11 +512,11 @@ export default function AdmissionFormPage() {
                   <input
                     ref={photoInputRef}
                     type="file"
-                    accept="image/*"
+                    accept={IMAGE_ACCEPT}
                     className="hidden"
                     onChange={handlePhotoChange}
                   />
-                  {form.photo && (
+                  {form.photo && !photoUploading && (
                     <button
                       type="button"
                       onClick={() => setField('photo', '')}
@@ -668,7 +685,7 @@ export default function AdmissionFormPage() {
             >
               Reset
             </Button>
-            <Button type="submit" icon={Save} loading={saving} className="sm:min-w-40">
+            <Button type="submit" icon={Save} loading={saving} disabled={photoUploading} className="sm:min-w-40">
               Submit Admission
             </Button>
           </div>
