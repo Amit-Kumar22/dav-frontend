@@ -25,6 +25,8 @@ export interface School {
   created: string;
   updated: string;
   schoolName: string;
+  /** Unique short code (3-20 of A-Z, 0-9, _ or -). Fixed once the school is created. */
+  schoolCode: string;
   registrationNumber: string;
   affiliationBoard: string;
   establishedYear: number;

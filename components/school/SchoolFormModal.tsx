@@ -6,7 +6,7 @@ import { createSchool, updateSchool, type School, type SchoolAddress, type Schoo
 import { apiErrorMessage } from '@/lib/api';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
-import { TextField } from '@/components/ui/FormField';
+import { SelectField, TextField } from '@/components/ui/FormField';
 import SchoolLocationSection from '@/components/school/SchoolLocationSection';
 import MediaUrlField from '@/components/website-setting/MediaUrlField';
 
@@ -20,8 +20,13 @@ const EMPTY_ADDRESS: SchoolAddress = {
   stateName: '',
 };
 
+const AFFILIATION_BOARDS = ['CBSE', 'ICSE', 'STATE', 'IB', 'OTHER'];
+const PHONE_RE = /^[6-9][0-9]{9}$/;
+const URL_RE = /^https?:\/\//;
+
 const EMPTY_FORM: SchoolPayload = {
   schoolName: '',
+  schoolCode: '',
   registrationNumber: '',
   affiliationBoard: '',
   establishedYear: new Date().getFullYear(),
@@ -39,7 +44,42 @@ const EMPTY_FORM: SchoolPayload = {
 function toFormState(school: School | null): SchoolPayload {
   if (!school) return EMPTY_FORM;
   const { id: _id, created: _created, updated: _updated, active: _active, ...rest } = school;
-  return rest;
+  return { ...EMPTY_FORM, ...rest, address: { ...EMPTY_ADDRESS, ...rest.address } };
+}
+
+/** Same rules the backend applies (SchoolRequest), so the user sees every problem before saving. */
+function validate(form: SchoolPayload): string {
+  const name = form.schoolName.trim();
+  if (name.length < 3) return 'School name must be at least 3 characters.';
+  if (!/^[A-Z0-9_-]{3,20}$/.test(form.schoolCode ?? '')) {
+    return 'School code must be 3-20 characters: capital letters, numbers, _ or - (e.g. DAV-ARRAH).';
+  }
+  if (!form.registrationNumber?.trim()) return 'Registration number is required.';
+  if (!AFFILIATION_BOARDS.includes(form.affiliationBoard)) return 'Please select the affiliation board.';
+  if (!form.establishedYear || form.establishedYear < 1800 || form.establishedYear > 2100) {
+    return 'Please enter a valid established year.';
+  }
+  if ((form.principalName ?? '').trim().length < 3) return 'Principal name must be at least 3 characters.';
+  if (!form.email?.trim()) return 'Email is required.';
+  if (!PHONE_RE.test(form.phoneNumber ?? '')) return 'Phone number must be a 10 digit mobile number starting with 6-9.';
+  if (form.alternatePhone && !PHONE_RE.test(form.alternatePhone)) {
+    return 'Alternate phone must be a 10 digit mobile number starting with 6-9.';
+  }
+  if (form.website && !URL_RE.test(form.website)) return 'Website must start with http:// or https://';
+  if (form.logoUrl && !URL_RE.test(form.logoUrl)) return 'Logo must be an http(s) URL — or use Upload.';
+  return '';
+}
+
+/** Optional fields go as null when blank — the backend's format checks reject an empty string. */
+function toPayload(form: SchoolPayload): SchoolPayload {
+  const blankToNull = (value: string | null | undefined) => (value && value.trim() ? value.trim() : null) as string;
+  return {
+    ...form,
+    schoolName: form.schoolName.trim(),
+    alternatePhone: blankToNull(form.alternatePhone),
+    website: blankToNull(form.website),
+    logoUrl: blankToNull(form.logoUrl),
+  };
 }
 
 export default function SchoolFormModal({
@@ -64,15 +104,16 @@ export default function SchoolFormModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!form.schoolName.trim()) {
-      setError('School name is required.');
+    const problem = validate(form);
+    if (problem) {
+      setError(problem);
       return;
     }
 
     setSaving(true);
     setError('');
     try {
-      const saved = isEditing ? await updateSchool(school!.id, form) : await createSchool(form);
+      const saved = isEditing ? await updateSchool(school!.id, toPayload(form)) : await createSchool(toPayload(form));
       onSaved(saved);
     } catch (err) {
       setError(apiErrorMessage(err, `Failed to ${isEditing ? 'update' : 'create'} school.`));
@@ -103,30 +144,49 @@ export default function SchoolFormModal({
         <FieldGroup title="Basic information">
           <TextField label="School name" required value={form.schoolName} onChange={(e) => setField('schoolName', e.target.value)} />
           <TextField
+            label="School code"
+            required
+            value={form.schoolCode ?? ''}
+            onChange={(e) => setField('schoolCode', e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ''))}
+            placeholder="e.g. DAV-ARRAH"
+            maxLength={20}
+            disabled={isEditing}
+            hint={isEditing ? "The school code can't be changed." : '3-20 characters: A-Z, 0-9, _ or -'}
+          />
+          <TextField
             label="Registration number"
-            value={form.registrationNumber}
+            required
+            value={form.registrationNumber ?? ''}
             onChange={(e) => setField('registrationNumber', e.target.value)}
           />
-          <TextField
+          <SelectField
             label="Affiliation board"
-            value={form.affiliationBoard}
+            required
+            value={form.affiliationBoard ?? ''}
             onChange={(e) => setField('affiliationBoard', e.target.value)}
-            placeholder="e.g. CBSE"
-          />
+          >
+            <option value="">Select board</option>
+            {AFFILIATION_BOARDS.map((board) => (
+              <option key={board} value={board}>
+                {board}
+              </option>
+            ))}
+          </SelectField>
           <TextField
             label="Established year"
+            required
             type="number"
             value={String(form.establishedYear)}
             onChange={(e) => setNumberField('establishedYear', e.target.value)}
           />
-          <TextField label="Principal name" value={form.principalName} onChange={(e) => setField('principalName', e.target.value)} />
+          <TextField label="Principal name" required value={form.principalName ?? ''} onChange={(e) => setField('principalName', e.target.value)} />
         </FieldGroup>
 
         <FieldGroup title="Contact & web">
-          <TextField label="Email" type="email" value={form.email} onChange={(e) => setField('email', e.target.value)} />
-          <TextField label="Phone number" value={form.phoneNumber} onChange={(e) => setField('phoneNumber', e.target.value)} />
-          <TextField label="Alternate phone" value={form.alternatePhone} onChange={(e) => setField('alternatePhone', e.target.value)} />
-          <TextField label="Website" value={form.website} onChange={(e) => setField('website', e.target.value)} placeholder="https://" />
+          <TextField label="Email" type="email" required value={form.email ?? ''} onChange={(e) => setField('email', e.target.value)} />
+          <TextField label="Phone number" required maxLength={10} value={form.phoneNumber ?? ''} onChange={(e) => setField('phoneNumber', e.target.value)} />
+          <TextField label="Alternate phone" maxLength={10} value={form.alternatePhone ?? ''} onChange={(e) => setField('alternatePhone', e.target.value)} />
+          <TextField label="Website" value={form.website ?? ''} onChange={(e) => setField('website', e.target.value)} placeholder="https://" />
           <div className="sm:col-span-2">
             <MediaUrlField label="Logo" folder="school" value={form.logoUrl ?? ''} onChange={(url) => setField('logoUrl', url)} />
           </div>
