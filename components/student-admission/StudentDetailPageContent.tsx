@@ -13,6 +13,7 @@ import SegmentedTabs, { type SegmentedTabItem } from '@/components/ui/SegmentedT
 import PersonAttendanceCalendar from '@/components/attendance/PersonAttendanceCalendar';
 import DocumentListContent from '@/components/document/DocumentListContent';
 import StudentEditFormModal from './StudentEditFormModal';
+import StudentAvatar from './StudentAvatar';
 
 const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleDateString() : '—');
 
@@ -88,14 +89,6 @@ export default function StudentDetailPageContent({ studentId, initialTab }: { st
     );
   }
 
-  const initials = (student.studentUser?.fullName ?? '?')
-    .split(' ')
-    .filter(Boolean)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-
   return (
     <div className="space-y-4">
       <BackButton onClick={backToList} />
@@ -104,9 +97,7 @@ export default function StudentDetailPageContent({ studentId, initialTab }: { st
         <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-600 via-brand-400 to-brand-500" />
         <div className="flex flex-wrap items-center justify-between gap-4 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-lg font-semibold text-white shadow-glow-brand">
-              {initials || '?'}
-            </div>
+            <StudentAvatar name={student.studentUser?.fullName} photoUrl={student.studentImage} size="lg" />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-base font-bold text-slate-900 sm:text-lg">{student.studentUser?.fullName || '—'}</h1>

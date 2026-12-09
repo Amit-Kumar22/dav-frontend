@@ -16,6 +16,7 @@ import { SelectField } from '@/components/ui/FormField';
 import StudentAdmissionFormModal from '@/components/student-admission/StudentAdmissionFormModal';
 import StudentEditFormModal from '@/components/student-admission/StudentEditFormModal';
 import StudentImportModal from '@/components/student-admission/StudentImportModal';
+import StudentAvatar from '@/components/student-admission/StudentAvatar';
 
 const FEE_STATUS_OPTIONS: { value: FeeStatus; label: string }[] = [
   { value: 'PENDING', label: 'Pending' },
@@ -139,7 +140,12 @@ export default function StaffStudentAdmissionPage() {
       header: 'Name',
       sortable: true,
       accessor: (item) => item.studentUser?.fullName,
-      render: (item) => <span className="text-slate-700">{item.studentUser?.fullName || '—'}</span>,
+      render: (item) => (
+        <span className="flex items-center gap-2.5">
+          <StudentAvatar name={item.studentUser?.fullName} photoUrl={item.studentImage} />
+          <span className="text-slate-700">{item.studentUser?.fullName || '—'}</span>
+        </span>
+      ),
     },
     {
       key: 'class',
