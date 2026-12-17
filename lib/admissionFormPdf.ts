@@ -661,10 +661,10 @@ export async function downloadAdmissionFormPdf(student: StudentAdmission, school
   doc.setProperties({
     title: `Application for Admission - ${display(student.studentUser?.fullName)}`,
     subject: 'Student Admission Form',
-    creator: schoolName || 'DAV School',
+    creator: schoolName || 'School',
   });
 
-  new AdmissionFormDocument(doc, schoolName || 'DAV School').generate(student, photo);
+  new AdmissionFormDocument(doc, schoolName || 'School').generate(student, photo);
 
   const safeName = display(student.studentUser?.fullName)
     .replace(/[^\w\s-]/g, '')

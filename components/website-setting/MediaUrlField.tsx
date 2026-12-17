@@ -1,9 +1,9 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Loader2, Upload } from 'lucide-react';
+import { ExternalLink, Loader2, Upload } from 'lucide-react';
 import { apiErrorMessage } from '@/lib/api';
-import { IMAGE_ACCEPT, MEDIA_ACCEPT, uploadMedia } from '@/lib/fileUploadService';
+import { IMAGE_ACCEPT, MEDIA_ACCEPT, PDF_ACCEPT, uploadMedia } from '@/lib/fileUploadService';
 
 interface MediaUrlFieldProps {
   label: string;
@@ -14,6 +14,9 @@ interface MediaUrlFieldProps {
   required?: boolean;
   /** Also accept videos (gallery items can be either). */
   allowVideo?: boolean;
+  /** Accept a PDF document instead of an image (brochure, diary, prospectus). */
+  pdf?: boolean;
+  hint?: string;
 }
 
 const MAX_BYTES = 100 * 1024 * 1024;
@@ -24,7 +27,7 @@ const isVideoUrl = (url: string) => /\.(mp4|webm|mov)(\?|$)/i.test(url);
  * from the computer — the file is uploaded and its URL fills the field. A
  * preview shows whatever the field currently points at.
  */
-export default function MediaUrlField({ label, value, onChange, folder, required, allowVideo }: MediaUrlFieldProps) {
+export default function MediaUrlField({ label, value, onChange, folder, required, allowVideo, pdf, hint }: MediaUrlFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -82,16 +85,26 @@ export default function MediaUrlField({ label, value, onChange, folder, required
         <input
           ref={inputRef}
           type="file"
-          accept={allowVideo ? MEDIA_ACCEPT : IMAGE_ACCEPT}
+          accept={pdf ? PDF_ACCEPT : allowVideo ? MEDIA_ACCEPT : IMAGE_ACCEPT}
           className="hidden"
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
       </div>
       <span className="mt-1 block text-xs text-slate-400">
-        {allowVideo ? 'JPG, PNG, WEBP, GIF or MP4/WEBM/MOV video' : 'JPG, PNG, WEBP or GIF'} · up to 100 MB
+        {hint ?? (pdf ? 'PDF' : allowVideo ? 'JPG, PNG, WEBP, GIF or MP4/WEBM/MOV video' : 'JPG, PNG, WEBP or GIF')} · up to 100 MB
       </span>
       {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
-      {showPreview && (
+      {showPreview && pdf && (
+        <a
+          href={value}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 hover:underline"
+        >
+          <ExternalLink size={13} /> Open current file
+        </a>
+      )}
+      {showPreview && !pdf && (
         <div className="mt-2">
           {allowVideo && isVideoUrl(value) ? (
             <video src={value} className="h-24 rounded-md border border-slate-200" muted controls />

@@ -2,19 +2,30 @@
 
 import { useEffect, useState } from 'react';
 import { GraduationCap, X } from 'lucide-react';
-import { DAV_ADMISSION_SESSION, DAV_LOGO_URL } from '@/lib/davDefaults';
+import type { SiteContentView } from '@/components/site/useSiteContent';
 
-const DISMISSED_KEY = 'dav.admissionPopupDismissed';
+const DISMISSED_KEY = 'site.admissionPopupDismissed';
 
-/** "Admissions open" notice shown once per browser session on the public home page. */
-export default function AdmissionPopup() {
+/**
+ * "Admissions open" notice shown once per browser session on the public home
+ * page. Switched on and worded from Website Settings → General.
+ */
+export default function AdmissionPopup({
+  popup,
+  schoolName,
+  applyUrl,
+}: {
+  popup: SiteContentView['admissionPopup'];
+  schoolName: string;
+  applyUrl: string;
+}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (sessionStorage.getItem(DISMISSED_KEY)) return;
+    if (!popup || sessionStorage.getItem(DISMISSED_KEY)) return;
     const timer = setTimeout(() => setOpen(true), 1500);
     return () => clearTimeout(timer);
-  }, []);
+  }, [popup]);
 
   useEffect(() => {
     if (!open) return;
@@ -32,7 +43,7 @@ export default function AdmissionPopup() {
     setOpen(false);
   };
 
-  if (!open) return null;
+  if (!open || !popup) return null;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="admission-popup-title">
@@ -47,22 +58,26 @@ export default function AdmissionPopup() {
           <X size={20} />
         </button>
 
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={DAV_LOGO_URL} alt="DAV School" className="mx-auto h-16 w-16 rounded-full object-contain" />
+        {popup.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={popup.logoUrl} alt={`${schoolName} logo`} className="mx-auto h-16 w-16 rounded-full object-contain" />
+        ) : (
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <GraduationCap size={30} />
+          </span>
+        )}
 
         <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary">
           <GraduationCap size={15} /> Admissions Open
         </p>
         <h2 id="admission-popup-title" className="mt-3 text-2xl font-bold text-heading">
-          Session {DAV_ADMISSION_SESSION}
+          {popup.session ? `Session ${popup.session}` : schoolName}
         </h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink/70">
-          DAV is now accepting admissions for the academic session {DAV_ADMISSION_SESSION}.
-        </p>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink/70">{popup.message}</p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <a
-            href="#admission-info"
+            href={applyUrl}
             onClick={close}
             className="rounded-md bg-button-bg px-6 py-2.5 text-sm font-bold text-button-text shadow-glow-button transition-all hover:-translate-y-0.5"
           >

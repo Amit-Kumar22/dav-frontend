@@ -2,11 +2,12 @@ import { api } from './api';
 import { API_ENDPOINTS } from './config';
 
 // ─── File upload service ─────────────────────────────────────────────────────
-// Uploads one image/video and returns the public URL the backend stored it at.
+// Uploads one image/video/PDF and returns the public URL the backend stored it at.
 // The caller saves that URL in its own record (logo, hero slide, gallery…).
 
 export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
 export const MEDIA_ACCEPT = `${IMAGE_ACCEPT},video/mp4,video/webm,video/quicktime`;
+export const PDF_ACCEPT = 'application/pdf';
 
 export const uploadMedia = async (file: File, folder: string): Promise<string> => {
   const formData = new FormData();

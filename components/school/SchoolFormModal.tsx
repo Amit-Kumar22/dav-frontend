@@ -52,7 +52,7 @@ function validate(form: SchoolPayload): string {
   const name = form.schoolName.trim();
   if (name.length < 3) return 'School name must be at least 3 characters.';
   if (!/^[A-Z0-9_-]{3,20}$/.test(form.schoolCode ?? '')) {
-    return 'School code must be 3-20 characters: capital letters, numbers, _ or - (e.g. DAV-ARRAH).';
+    return 'School code must be 3-20 characters: capital letters, numbers, _ or - (e.g. SCH-001).';
   }
   if (!form.registrationNumber?.trim()) return 'Registration number is required.';
   if (!AFFILIATION_BOARDS.includes(form.affiliationBoard)) return 'Please select the affiliation board.';
@@ -148,7 +148,7 @@ export default function SchoolFormModal({
             required
             value={form.schoolCode ?? ''}
             onChange={(e) => setField('schoolCode', e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ''))}
-            placeholder="e.g. DAV-ARRAH"
+            placeholder="e.g. SCH-001"
             maxLength={20}
             disabled={isEditing}
             hint={isEditing ? "The school code can't be changed." : '3-20 characters: A-Z, 0-9, _ or -'}

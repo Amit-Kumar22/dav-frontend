@@ -3,7 +3,7 @@
 import AboutSection from '@/components/site/sections/AboutSection';
 import AdmissionCta from '@/components/site/sections/AdmissionCta';
 import AnnouncementBar from '@/components/site/sections/AnnouncementBar';
-import DavInfoSections from '@/components/site/sections/DavInfoSections';
+import InfoSections from '@/components/site/sections/InfoSections';
 import FeatureStrip from '@/components/site/sections/FeatureStrip';
 import FloatingWidgets from '@/components/site/sections/FloatingWidgets';
 import GallerySection from '@/components/site/sections/GallerySection';
@@ -112,6 +112,7 @@ export default function Premium02Template({ site }: SiteTemplateProps) {
         navItems={site.navItems}
         schoolName={site.schoolName}
         tagline={site.tagline}
+        brochure={site.brochure}
       />
 
       <main className="flex-1">
@@ -127,7 +128,7 @@ export default function Premium02Template({ site }: SiteTemplateProps) {
         {orderBlocks(blocks, site.order).map((block) => (
           <div key={block.id}>{block.node}</div>
         ))}
-        <DavInfoSections />
+        <InfoSections site={site} />
       </main>
 
       <SiteFooter
@@ -138,6 +139,8 @@ export default function Premium02Template({ site }: SiteTemplateProps) {
         schoolName={site.schoolName}
         tagline={site.tagline}
         logoUrl={site.content.header?.logoUrl ?? ''}
+        aboutText={site.aboutText}
+        brochure={site.brochure}
       />
       <FloatingWidgets setting={site.content.floatingSetting} />
     </div>

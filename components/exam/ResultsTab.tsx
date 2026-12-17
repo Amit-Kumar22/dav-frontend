@@ -168,7 +168,7 @@ export default function ResultsTab() {
         students: visibleStudents,
         exam: selectedExam,
         subject: activeSubject,
-        schoolName: theme.companyName || 'DAV School',
+        schoolName: theme.companyName || 'School',
       });
     } catch (err) {
       setError(apiErrorMessage(err, 'Could not generate broadsheet PDF.'));
@@ -186,7 +186,7 @@ export default function ResultsTab() {
         student,
         exam: selectedExam,
         subject: activeSubject,
-        schoolName: theme.companyName || 'DAV School',
+        schoolName: theme.companyName || 'School',
       });
     } catch (err) {
       setError(apiErrorMessage(err, 'Could not generate result marksheet PDF.'));

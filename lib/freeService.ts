@@ -9,6 +9,7 @@ import type {
   WebsiteHeader,
   WebsiteHeroButton,
   WebsiteHeroSlide,
+  WebsiteInfoItem,
   WebsiteSection,
   WebsiteSocialLink,
   WebsiteStatistic,
@@ -44,6 +45,17 @@ export interface WebsiteSetting {
   textColor: string;
   lightBackground: string;
   whiteColor: string;
+  // Optional public-site copy, all editable from Website Settings → General.
+  aboutText?: string | null;
+  brochureUrl?: string | null;
+  brochureLabel?: string | null;
+  academicsTitle?: string | null;
+  academicsDescription?: string | null;
+  admissionTitle?: string | null;
+  admissionDescription?: string | null;
+  admissionSession?: string | null;
+  admissionPopupEnabled?: boolean | null;
+  admissionPopupMessage?: string | null;
 }
 
 export interface WebsiteNavigationItem {
@@ -82,6 +94,7 @@ export interface WebsiteContent {
   statistics: WebsiteStatistic[];
   toppers: WebsiteTopper[];
   whyChoosePoints: WebsiteWhyChoosePoint[];
+  infoItems: WebsiteInfoItem[];
 }
 
 /** Content shape with nothing configured yet — the shared starting point for both a failed request and a half-filled CMS. */
@@ -102,6 +115,7 @@ export const EMPTY_WEBSITE_CONTENT: WebsiteContent = {
   statistics: [],
   toppers: [],
   whyChoosePoints: [],
+  infoItems: [],
 };
 
 const asArray = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -135,5 +149,6 @@ export const getWebsiteContent = async (): Promise<WebsiteContent> => {
     statistics: asArray<WebsiteStatistic>(result.statistics),
     toppers: asArray<WebsiteTopper>(result.toppers),
     whyChoosePoints: asArray<WebsiteWhyChoosePoint>(result.whyChoosePoints),
+    infoItems: asArray<WebsiteInfoItem>(result.infoItems),
   };
 };

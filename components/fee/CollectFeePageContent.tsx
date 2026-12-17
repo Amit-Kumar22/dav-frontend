@@ -49,7 +49,7 @@ export default function CollectFeePageContent({ feeId }: { feeId: number }) {
   const goBack = () => router.push(backHref);
 
   const { theme } = useTheme();
-  const companyName = theme.companyName || 'DAV School';
+  const companyName = theme.companyName || 'School';
 
   const [fee, setFee] = useState<StudentFee | null>(null);
   const [allFees, setAllFees] = useState<StudentFee[]>([]);

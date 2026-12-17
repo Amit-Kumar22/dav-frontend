@@ -31,7 +31,7 @@ import {
   type SectionMap,
   type SiteSectionKey,
 } from '@/lib/siteContent';
-import { DAV_ABOUT_TEXT, withDavDefaults } from '@/lib/davDefaults';
+import type { WebsiteInfoCategory, WebsiteInfoItem } from '@/lib/websiteSettingService';
 
 // ─── The public site's one data layer ────────────────────────────────────────
 // Every template renders from this hook. The CMS semantics live here and only
@@ -71,6 +71,18 @@ export interface SiteContentView {
   testimonials: WebsiteTestimonial[];
   whyChoosePoints: WebsiteWhyChoosePoint[];
 
+  /** Short "about the school" text from Website Settings → General ('' when not set). */
+  aboutText: string;
+  /** The downloadable diary/brochure PDF, or null when none is configured. */
+  brochure: SiteBrochure | null;
+  /** Programs, activities, admission info, timings and uniform, by category (active, ordered). */
+  info: Record<WebsiteInfoCategory, WebsiteInfoItem[]>;
+  /** Headings for the academics and admissions blocks. */
+  academicsCopy: SectionCopy;
+  admissionInfoCopy: SectionCopy;
+  /** The home-page "Admissions open" popup, or null when it's switched off. */
+  admissionPopup: { session: string; message: string; logoUrl: string } | null;
+
   /** Gallery photos only (no video entries) — what the lightbox and section imagery draw from. */
   photos: WebsiteGalleryItem[];
   aboutMedia: SiteMedia;
@@ -87,7 +99,22 @@ export interface SiteContentView {
   order: (key: SiteSectionKey, fallback: number) => number;
 }
 
+export interface SiteBrochure {
+  url: string;
+  label: string;
+}
+
 const STRIP_FEATURE_COUNT = 5;
+
+const INFO_CATEGORIES: WebsiteInfoCategory[] = [
+  'PROGRAM',
+  'ACTIVITY',
+  'ADMISSION_STEP',
+  'ADMISSION_DOCUMENT',
+  'ADMISSION_NOTE',
+  'TIMING',
+  'UNIFORM',
+];
 
 /**
  * One block of a template's body. `keys` carries the section(s) it renders with
@@ -132,8 +159,8 @@ export function useSiteContent(): SiteContentView {
   }, []);
 
   return useMemo(() => {
-    // DAV's built-in details fill whatever the CMS hasn't configured yet.
-    const content = withDavDefaults(cmsContent);
+    const content = cmsContent;
+    const setting = content.setting;
     const sections = buildSectionMap(content.sections);
 
     const navItems = activeSorted(content.navigationItems);
@@ -150,8 +177,27 @@ export function useSiteContent(): SiteContentView {
     const photos = galleryItems.filter((item) => (item.type ?? '').toUpperCase() !== 'VIDEO');
     const video = galleryItems.find((item) => (item.type ?? '').toUpperCase() === 'VIDEO');
 
-    const schoolName = content.setting?.schoolName?.trim() || theme.companyName || 'DAV School';
-    const establishedYear = content.setting?.establishedYear;
+    const schoolName = setting?.schoolName?.trim() || theme.companyName?.trim() || 'Our School';
+    const establishedYear = setting?.establishedYear;
+    const aboutText = setting?.aboutText?.trim() || '';
+
+    const infoItems = activeSorted(content.infoItems);
+    const info = Object.fromEntries(
+      INFO_CATEGORIES.map((category) => [category, infoItems.filter((item) => item.category === category)]),
+    ) as Record<WebsiteInfoCategory, WebsiteInfoItem[]>;
+
+    const brochureUrl = setting?.brochureUrl?.trim();
+    const brochure = brochureUrl ? { url: brochureUrl, label: setting?.brochureLabel?.trim() || 'Brochure' } : null;
+    const admissionSession = setting?.admissionSession?.trim() || '';
+    const admissionPopup = setting?.admissionPopupEnabled
+      ? {
+          session: admissionSession,
+          message:
+            setting.admissionPopupMessage?.trim() ||
+            `${schoolName} is now accepting admissions${admissionSession ? ` for the academic session ${admissionSession}` : ''}.`,
+          logoUrl: content.header?.logoUrl?.trim() || '',
+        }
+      : null;
 
     const copy: SiteContentView['copy'] = {
       announcement: sectionCopy(sections, 'ANNOUNCEMENT', {
@@ -163,7 +209,7 @@ export function useSiteContent(): SiteContentView {
       about: sectionCopy(sections, 'ABOUT', {
         eyebrow: 'About Us',
         title: establishedYear ? `Excellence in Education Since ${establishedYear}` : 'Excellence in Education',
-        description: DAV_ABOUT_TEXT,
+        description: aboutText,
       }),
       statistics: sectionCopy(sections, 'STATISTICS', { eyebrow: '', title: '', description: '' }),
       toppers: sectionCopy(sections, 'TOPPERS', {
@@ -174,7 +220,7 @@ export function useSiteContent(): SiteContentView {
         description: '',
       }),
       gallery: sectionCopy(sections, 'GALLERY', { eyebrow: 'Gallery', title: 'Moments That Matter', description: '' }),
-      whyChoose: sectionCopy(sections, 'WHY_CHOOSE', { eyebrow: 'Academics', title: 'Why Choose DAV?', description: '' }),
+      whyChoose: sectionCopy(sections, 'WHY_CHOOSE', { eyebrow: 'Academics', title: 'Why Choose Us?', description: '' }),
       testimonials: sectionCopy(sections, 'TESTIMONIALS', {
         eyebrow: 'Testimonials',
         title: 'What Parents Say',
@@ -212,6 +258,21 @@ export function useSiteContent(): SiteContentView {
       galleryItems,
       testimonials,
       whyChoosePoints,
+
+      aboutText,
+      brochure,
+      info,
+      academicsCopy: {
+        eyebrow: 'Academics',
+        title: setting?.academicsTitle?.trim() || 'Our Programs',
+        description: setting?.academicsDescription?.trim() || '',
+      },
+      admissionInfoCopy: {
+        eyebrow: 'Admissions',
+        title: setting?.admissionTitle?.trim() || 'Admissions',
+        description: setting?.admissionDescription?.trim() || '',
+      },
+      admissionPopup,
 
       photos,
       aboutMedia: {

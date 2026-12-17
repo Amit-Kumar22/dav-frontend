@@ -6,19 +6,21 @@ import { ArrowRight, Download, GraduationCap, Menu, X } from 'lucide-react';
 import type { WebsiteHeader } from '@/lib/websiteSettingService';
 import type { WebsiteNavigationItem } from '@/lib/freeService';
 import SiteImage from '@/components/site/primitives/SiteImage';
-import { DAV_DIARY_URL } from '@/lib/davDefaults';
+import type { SiteBrochure } from '@/components/site/useSiteContent';
 
 interface SiteHeaderProps {
   header: WebsiteHeader | null;
   navItems: WebsiteNavigationItem[];
   schoolName: string;
   tagline: string;
+  /** Downloadable diary/brochure; the button is hidden when null. */
+  brochure?: SiteBrochure | null;
   /** `center` puts the nav between the lockup and the CTA. */
   navAlign?: 'start' | 'center';
 }
 
 /** Sticky masthead — logo lockup, CMS navigation and the enquiry call-to-action. Condenses once the page scrolls. */
-export default function SiteHeader({ header, navItems, schoolName, tagline, navAlign = 'start' }: SiteHeaderProps) {
+export default function SiteHeader({ header, navItems, schoolName, tagline, brochure = null, navAlign = 'start' }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -83,15 +85,17 @@ export default function SiteHeader({ header, navItems, schoolName, tagline, navA
         </nav>
 
         <div className={`flex items-center gap-2 ${centerNav ? 'xl:justify-end' : ''}`}>
-          <a
-            href={DAV_DIARY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            download
-            className="hidden items-center gap-1.5 rounded-full border border-current/25 px-4 py-2.5 text-[13px] font-bold uppercase tracking-wide opacity-90 transition-all hover:-translate-y-0.5 hover:opacity-100 md:inline-flex"
-          >
-            <Download size={15} /> Diary
-          </a>
+          {brochure && (
+            <a
+              href={brochure.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              className="hidden items-center gap-1.5 rounded-full border border-current/25 px-4 py-2.5 text-[13px] font-bold uppercase tracking-wide opacity-90 transition-all hover:-translate-y-0.5 hover:opacity-100 md:inline-flex"
+            >
+              <Download size={15} /> {brochure.label}
+            </a>
+          )}
           {/* The portal sign-in, not the CMS enquiry CTA — that one still runs
               the announcement/about/why-choose buttons further down the page. */}
           <Link
@@ -132,16 +136,18 @@ export default function SiteHeader({ header, navItems, schoolName, tagline, navA
                 {item.label}
               </a>
             ))}
-            <a
-              href={DAV_DIARY_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              download
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded px-2 py-2 font-medium uppercase tracking-wide opacity-90 transition-colors hover:bg-current/10 hover:opacity-100"
-            >
-              <Download size={15} /> Download Diary
-            </a>
+            {brochure && (
+              <a
+                href={brochure.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded px-2 py-2 font-medium uppercase tracking-wide opacity-90 transition-colors hover:bg-current/10 hover:opacity-100"
+              >
+                <Download size={15} /> Download {brochure.label}
+              </a>
+            )}
             <Link
               href="/login"
               onClick={() => setOpen(false)}

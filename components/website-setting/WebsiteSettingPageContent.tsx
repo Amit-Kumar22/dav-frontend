@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import {
   BarChart3,
+  BookOpenCheck,
+  Settings2,
   Contact2,
   GalleryHorizontal,
   Globe,
@@ -33,9 +35,12 @@ import WebsiteGalleryItemTab from './WebsiteGalleryItemTab';
 import WebsiteSocialLinkTab from './WebsiteSocialLinkTab';
 import WebsiteContactTab from './WebsiteContactTab';
 import WebsiteFloatingSettingTab from './WebsiteFloatingSettingTab';
+import WebsiteGeneralTab from './WebsiteGeneralTab';
+import WebsiteInfoItemTab from './WebsiteInfoItemTab';
 
 const TABS: TabItem[] = [
   { key: 'school', label: 'School', icon: PanelTop },
+  { key: 'general', label: 'General', icon: Settings2 },
   { key: 'holiday', label: 'Holiday', icon: PanelTop },
   { key: 'youtube', label: 'Youtube', icon: PanelTop },
   { key: 'header', label: 'Header', icon: PanelTop },
@@ -45,6 +50,7 @@ const TABS: TabItem[] = [
   { key: 'feature', label: 'Features', icon: Sparkles },
   { key: 'statistic', label: 'Statistics', icon: BarChart3 },
   { key: 'why-choose-point', label: 'Why Choose Us', icon: ListChecks },
+  { key: 'info', label: 'Academics & Admissions', icon: BookOpenCheck },
   { key: 'topper', label: 'Toppers', icon: Trophy },
   { key: 'gallery-item', label: 'Gallery', icon: Images },
   { key: 'social-link', label: 'Social Links', icon: Share2 },
@@ -66,6 +72,7 @@ export default function WebsiteSettingPageContent() {
         <Tabs tabs={TABS} active={active} onChange={setActive} />
         <div className="p-3 sm:p-4">
           {active === 'school' && <SchoolPageContent />}
+          {active === 'general' && <WebsiteGeneralTab />}
           {active === 'holiday' && <HolidayPageContent />}
           {active === 'youtube' && <YoutubeContent />}
           {active === 'header' && <WebsiteHeaderTab />}
@@ -75,6 +82,7 @@ export default function WebsiteSettingPageContent() {
           {active === 'feature' && <WebsiteFeatureTab />}
           {active === 'statistic' && <WebsiteStatisticTab />}
           {active === 'why-choose-point' && <WebsiteWhyChoosePointTab />}
+          {active === 'info' && <WebsiteInfoItemTab />}
           {active === 'topper' && <WebsiteTopperTab />}
           {active === 'gallery-item' && <WebsiteGalleryItemTab />}
           {active === 'social-link' && <WebsiteSocialLinkTab />}

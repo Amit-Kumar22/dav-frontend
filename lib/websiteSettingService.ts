@@ -336,3 +336,54 @@ export const getWebsiteFloatingSetting = floatingSettingCrud.get;
 export const createWebsiteFloatingSetting = floatingSettingCrud.create;
 export const updateWebsiteFloatingSetting = floatingSettingCrud.update;
 export const deleteWebsiteFloatingSetting = floatingSettingCrud.remove;
+
+// ─── Website Setting (General) ────────────────────────────────────────────────
+// A single record: school name, tagline and the optional site copy (about text,
+// brochure, academics/admission headings, admission popup).
+
+export type { WebsiteSetting } from './freeService';
+import type { WebsiteSetting } from './freeService';
+
+export type WebsiteSettingPayload = Partial<Omit<WebsiteSetting, 'id'>> & { schoolName: string };
+
+const settingCrud = buildCrud<WebsiteSetting, WebsiteSettingPayload>(API_ENDPOINTS.WEBSITE_SETTING);
+export const getWebsiteSettings = settingCrud.list;
+export const createWebsiteSetting = settingCrud.create;
+export const updateWebsiteSetting = settingCrud.update;
+
+// ─── Website Info Item ────────────────────────────────────────────────────────
+// Programs, co-scholastic activities, admission steps/documents/notes, school
+// timings and uniform: one resource, told apart by `category`.
+
+export type WebsiteInfoCategory =
+  | 'PROGRAM'
+  | 'ACTIVITY'
+  | 'ADMISSION_STEP'
+  | 'ADMISSION_DOCUMENT'
+  | 'ADMISSION_NOTE'
+  | 'TIMING'
+  | 'UNIFORM';
+
+export interface WebsiteInfoItem {
+  id: number;
+  category: WebsiteInfoCategory;
+  title: string | null;
+  subtitle: string | null;
+  description: string | null;
+  icon: string | null;
+  displayOrder: number;
+  active: boolean;
+}
+
+export type WebsiteInfoItemPayload = Omit<WebsiteInfoItem, 'id'>;
+
+const infoItemCrud = buildCrud<WebsiteInfoItem, WebsiteInfoItemPayload>(API_ENDPOINTS.WEBSITE_INFO_ITEM);
+export const getWebsiteInfoItems = async (category: WebsiteInfoCategory): Promise<WebsitePage<WebsiteInfoItem>> => {
+  const response = await api.get<WebsitePage<WebsiteInfoItem>>(API_ENDPOINTS.WEBSITE_INFO_ITEM.LIST, {
+    params: { category, page: 0, size: 200, sort: 'displayOrder,asc' },
+  });
+  return response.data;
+};
+export const createWebsiteInfoItem = infoItemCrud.create;
+export const updateWebsiteInfoItem = infoItemCrud.update;
+export const deleteWebsiteInfoItem = infoItemCrud.remove;

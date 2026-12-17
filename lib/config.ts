@@ -370,6 +370,22 @@ export const API_ENDPOINTS = {
     UPDATE: (id: number) => `/v1/website-contact/${id}`,
     DELETE: (id: number) => `/v1/website-contact/${id}`,
   },
+  WEBSITE_SETTING: {
+    LIST: '/v1/website-setting',
+    CREATE: '/v1/website-setting',
+    GET: (id: number) => `/v1/website-setting/${id}`,
+    UPDATE: (id: number) => `/v1/website-setting/${id}`,
+    DELETE: (id: number) => `/v1/website-setting/${id}`,
+  },
+  // Programs, activities, admission steps/documents/notes, timings and uniform —
+  // one resource, filtered by `category`.
+  WEBSITE_INFO_ITEM: {
+    LIST: '/v1/website-info-item',
+    CREATE: '/v1/website-info-item',
+    GET: (id: number) => `/v1/website-info-item/${id}`,
+    UPDATE: (id: number) => `/v1/website-info-item/${id}`,
+    DELETE: (id: number) => `/v1/website-info-item/${id}`,
+  },
   WEBSITE_FLOATING_SETTING: {
     LIST: '/v1/website-floating-setting',
     CREATE: '/v1/website-floating-setting',

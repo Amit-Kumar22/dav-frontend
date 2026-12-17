@@ -147,7 +147,7 @@ export default function ThemeFormModal({
             label="Company name"
             value={form.companyName}
             onChange={(e) => setForm((f) => ({ ...f, companyName: e.target.value }))}
-            placeholder="e.g. DAV School"
+            placeholder="e.g. Your School Name"
             wrapperClassName="sm:col-span-2"
           />
         </div>

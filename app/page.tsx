@@ -29,7 +29,13 @@ export default function Home() {
   return (
     <>
       <Template site={site} />
-      <AdmissionPopup />
+      <AdmissionPopup
+        popup={site.admissionPopup}
+        schoolName={site.schoolName}
+        applyUrl={
+          Object.values(site.info).some((items) => items.length > 0) || site.brochure ? '#admission-info' : site.enquiryUrl
+        }
+      />
     </>
   );
 }

@@ -6,7 +6,7 @@ import type { WebsiteContact, WebsiteSocialLink } from '@/lib/websiteSettingServ
 import type { WebsiteNavigationItem, WebsiteSetting } from '@/lib/freeService';
 import { socialIconPath } from '@/lib/siteContent';
 import SiteImage from '@/components/site/primitives/SiteImage';
-import { DAV_ABOUT_TEXT, DAV_DIARY_URL } from '@/lib/davDefaults';
+import type { SiteBrochure } from '@/components/site/useSiteContent';
 
 interface SiteFooterProps {
   setting: WebsiteSetting | null;
@@ -16,6 +16,8 @@ interface SiteFooterProps {
   schoolName: string;
   tagline: string;
   logoUrl: string;
+  aboutText?: string;
+  brochure?: SiteBrochure | null;
 }
 
 export default function SiteFooter({
@@ -26,6 +28,8 @@ export default function SiteFooter({
   schoolName,
   tagline,
   logoUrl,
+  aboutText = '',
+  brochure = null,
 }: SiteFooterProps) {
   const year = new Date().getFullYear();
   const address = [contact?.addressLine1, contact?.addressLine2, contact?.city, contact?.state, contact?.pincode]
@@ -60,7 +64,7 @@ export default function SiteFooter({
           <p className="max-w-md text-sm leading-relaxed opacity-75">
             {[setting?.board && `Affiliated to ${setting.board}`, setting?.establishedYear && `Established ${setting.establishedYear}`]
               .filter(Boolean)
-              .join(' · ') || DAV_ABOUT_TEXT}
+              .join(' · ') || aboutText}
           </p>
 
           {socials.length > 0 && (
@@ -97,11 +101,13 @@ export default function SiteFooter({
                 </a>
               </li>
             ))}
-            <li>
-              <a href={DAV_DIARY_URL} target="_blank" rel="noopener noreferrer" download className="inline-block transition-all hover:translate-x-0.5 hover:opacity-100">
-                Download Diary
-              </a>
-            </li>
+            {brochure && (
+              <li>
+                <a href={brochure.url} target="_blank" rel="noopener noreferrer" download className="inline-block transition-all hover:translate-x-0.5 hover:opacity-100">
+                  Download {brochure.label}
+                </a>
+              </li>
+            )}
             <li>
               <Link href="/login" className="inline-block transition-all hover:translate-x-0.5 hover:opacity-100">
                 Portal Login
