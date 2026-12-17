@@ -56,16 +56,24 @@ interface AttendanceBody extends Coordinates {
   attendanceSource: AttendanceSource;
 }
 
+/** A check-in/out outside the allowed area is answered with 200 and allowed: false, not an error status. */
+export interface AttendanceResult {
+  allowed: boolean;
+  message: string;
+}
+
 /** Checks a student in — called by that student's class teacher, using the teacher's own GPS position. */
-export const checkInStudent = async (studentUserId: number, coords: Coordinates): Promise<void> => {
+export const checkInStudent = async (studentUserId: number, coords: Coordinates): Promise<AttendanceResult> => {
   const body: AttendanceBody = { attendanceSource: 'GPS', ...coords };
-  await api.post(API_ENDPOINTS.ATTENDANCE.STUDENT_CHECK_IN, body, { params: { studentUserId } });
+  const response = await api.post<AttendanceResult>(API_ENDPOINTS.ATTENDANCE.STUDENT_CHECK_IN, body, { params: { studentUserId } });
+  return response.data;
 };
 
 /** Checks the currently signed-in teacher in. */
-export const checkInTeacher = async (coords: Coordinates): Promise<void> => {
+export const checkInTeacher = async (coords: Coordinates): Promise<AttendanceResult> => {
   const body: AttendanceBody = { attendanceSource: 'GPS', ...coords };
-  await api.post(API_ENDPOINTS.ATTENDANCE.TEACHER_CHECK_IN, body);
+  const response = await api.post<AttendanceResult>(API_ENDPOINTS.ATTENDANCE.TEACHER_CHECK_IN, body);
+  return response.data;
 };
 
 /**
@@ -73,9 +81,10 @@ export const checkInTeacher = async (coords: Coordinates): Promise<void> => {
  * identifier, so it only ever applies to the caller's own attendance — used
  * here for the teacher's self check-out.
  */
-export const checkOut = async (coords: Coordinates): Promise<void> => {
+export const checkOut = async (coords: Coordinates): Promise<AttendanceResult> => {
   const body: AttendanceBody = { attendanceSource: 'GPS', ...coords };
-  await api.post(API_ENDPOINTS.ATTENDANCE.CHECK_OUT, body);
+  const response = await api.post<AttendanceResult>(API_ENDPOINTS.ATTENDANCE.CHECK_OUT, body);
+  return response.data;
 };
 
 export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'HALF_DAY' | 'LATE' | 'HOLIDAY' | 'LOGOUT' | 'WEEKEND';
@@ -96,6 +105,9 @@ export interface Attendance {
   attendanceQRCode: string | null;
   checkIndistanceFromOffice: string | null;
   checkOutdistanceFromOffice: string | null;
+  /** Branch (or main school) where GPS matched; comma-separated when there was more than one that day. */
+  checkInBranch: string | null;
+  checkOutBranch: string | null;
   totalWorkingMinutes: number | null;
   minutesLate: number | null;
   status: AttendanceStatus;

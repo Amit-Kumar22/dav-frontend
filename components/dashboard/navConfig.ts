@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   BarChart3,
   Bot,
+  Building2,
   Bus,
   Fuel,
   HardHat,
@@ -56,6 +57,7 @@ export function getNavItems(role: Role): NavItem[] {
     items.push({ label: 'School Leads', href: '/superadmin/school-leads', icon: Contact2 });
     items.push({ label: 'Theme Settings', href: '/superadmin/settings/theme', icon: Palette });
     items.push({ label: 'Staff', href: '/superadmin/staff', icon: Users });
+    items.push({ label: 'Branches', href: '/superadmin/branches', icon: Building2 });
   }
 
   // if (role === 'PRINCIPAL') {
@@ -71,6 +73,7 @@ export function getNavItems(role: Role): NavItem[] {
     items.push({ label: 'Students', href: '/principal/student-admission', icon: UserPlus });
     items.push({ label: 'Teachers', href: '/principal/staff', icon: Users });
     items.push({ label: 'Classes', href: '/principal/class', icon: BookOpen });
+    items.push({ label: 'Branches', href: '/principal/branches', icon: Building2 });
     // items.push({ label: 'Attedance', href: '/principal/attedance', icon: ClipboardCheck });
     items.push({ label: 'Fees', href: '/principal/fee-structure', icon: IndianRupee });
     items.push({ label: 'Salary Template', href: '/principal/salary-template', icon: ReceiptIndianRupee });

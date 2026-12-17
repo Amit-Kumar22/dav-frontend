@@ -82,6 +82,10 @@ export default function StudentAttendancePageContent() {
                 <dt className="text-xs text-slate-400">Source</dt>
                 <dd className="text-sm font-medium text-slate-800">{formatEnumLabel(today.attendanceSource)}</dd>
               </div>
+              <div>
+                <dt className="text-xs text-slate-400">Branch</dt>
+                <dd className="text-sm font-medium break-words text-slate-800">{today.checkInBranch ?? '—'}</dd>
+              </div>
             </dl>
           </div>
         ) : (

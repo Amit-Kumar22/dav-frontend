@@ -198,6 +198,10 @@ export default function PersonAttendanceCalendar({ userId }: { userId: number })
                   <dt className="text-xs text-slate-400">Source</dt>
                   <dd className="font-medium text-slate-800">{formatEnumLabel(selectedRecord.attendanceSource)}</dd>
                 </div>
+                <div>
+                  <dt className="text-xs text-slate-400">Branch</dt>
+                  <dd className="font-medium break-words text-slate-800">{selectedRecord.checkInBranch ?? '—'}</dd>
+                </div>
               </dl>
               {selectedRecord.remarks && <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">{selectedRecord.remarks}</p>}
             </div>

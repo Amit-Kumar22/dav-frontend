@@ -90,6 +90,7 @@ export default function AttendancePageContent({ role }: { role: Role }) {
   const [selfUserId, setSelfUserId] = useState<number | null>(null);
   const [selfStatus, setSelfStatus] = useState<'idle' | 'checked-in' | 'checked-out'>('idle');
   const [selfTime, setSelfTime] = useState('');
+  const [selfBranch, setSelfBranch] = useState('');
   const [selfStatusLoading, setSelfStatusLoading] = useState(false);
   const [selfBusy, setSelfBusy] = useState<'in' | 'out' | null>(null);
   const [selfError, setSelfError] = useState('');
@@ -97,6 +98,7 @@ export default function AttendancePageContent({ role }: { role: Role }) {
 
   /** Derives idle/checked-in/checked-out from a user-today attendance record (or its absence). */
   const applySelfStatus = (record: Attendance | null) => {
+    setSelfBranch((record?.logoutTime ? record.checkOutBranch : record?.checkInBranch) ?? '');
     if (record?.logoutTime) {
       setSelfStatus('checked-out');
       setSelfTime(formatClockTime(record.logoutTime));
@@ -204,11 +206,12 @@ export default function AttendancePageContent({ role }: { role: Role }) {
       return;
     }
     try {
-      await checkInTeacher(coords);
+      const result = await checkInTeacher(coords);
+      if (!result.allowed) setSelfError(result.message);
       const userId = getUser()?.id;
       if (userId) {
         applySelfStatus(await getUserTodayAttendance(userId));
-      } else {
+      } else if (result.allowed) {
         setSelfStatus('checked-in');
         setSelfTime(formatNow());
       }
@@ -228,11 +231,12 @@ export default function AttendancePageContent({ role }: { role: Role }) {
       return;
     }
     try {
-      await checkOut(coords);
+      const result = await checkOut(coords);
+      if (!result.allowed) setSelfError(result.message);
       const userId = getUser()?.id;
       if (userId) {
         applySelfStatus(await getUserTodayAttendance(userId));
-      } else {
+      } else if (result.allowed) {
         setSelfStatus('checked-out');
         setSelfTime(formatNow());
       }
@@ -252,7 +256,11 @@ export default function AttendancePageContent({ role }: { role: Role }) {
       return;
     }
     try {
-      await checkInStudent(student.id, coords);
+      const result = await checkInStudent(student.id, coords);
+      if (!result.allowed) {
+        setRosterError(`${student.fullName} was not checked in. ${result.message}`);
+        return;
+      }
       setCheckedInIds((prev) => new Set(prev).add(student.id));
     } catch (err) {
       setRosterError(apiErrorMessage(err, `Could not check in ${student.fullName}.`));
@@ -277,8 +285,8 @@ export default function AttendancePageContent({ role }: { role: Role }) {
                 <p className="text-xs text-slate-500">
                   {selfStatusLoading && 'Checking today’s status…'}
                   {!selfStatusLoading && selfStatus === 'idle' && 'Not checked in yet today.'}
-                  {!selfStatusLoading && selfStatus === 'checked-in' && `Checked in at ${selfTime}`}
-                  {!selfStatusLoading && selfStatus === 'checked-out' && `Checked out at ${selfTime}`}
+                  {!selfStatusLoading && selfStatus === 'checked-in' && `Checked in at ${selfTime}${selfBranch && ` · ${selfBranch}`}`}
+                  {!selfStatusLoading && selfStatus === 'checked-out' && `Checked out at ${selfTime}${selfBranch && ` · ${selfBranch}`}`}
                 </p>
               </div>
             </div>

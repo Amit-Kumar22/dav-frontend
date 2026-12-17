@@ -89,6 +89,10 @@ export const API_ENDPOINTS = {
     DELETE: (id: number) => `/v1/class/delete/${id}`,
     ASSIGN_TEACHER: (classId: number) => `/v1/class/assign-teacher/${classId}`,
   },
+  BRANCH: {
+    LIST: '/v1/branches',
+    ITEM: (id: number) => `/v1/branches/${id}`,
+  },
   CLASS_SECTION: {
     SAVE: '/v1/class/section/save',
     LIST: '/v1/class/section/list',
