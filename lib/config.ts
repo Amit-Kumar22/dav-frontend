@@ -45,6 +45,7 @@ export const API_ENDPOINTS = {
     ADD_STAFF: '/v1/admin/add-staff',
     ALL_STAFF: '/v1/admin/all-staff',
     ALL_TEACHER: '/v1/admin/all-teacher',
+    RESET_PASSWORD: (userId: number) => `/v1/admin/users/${userId}/reset-password`,
   },
   TEACHER: {
     ALL_STUDENT: '/v1/teacher/all-student',

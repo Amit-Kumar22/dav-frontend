@@ -29,7 +29,7 @@ export default function ProfileView() {
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [code, setCode] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -62,6 +62,10 @@ export default function ProfileView() {
     e.preventDefault();
     setPasswordMessage(null);
 
+    if (password.length < 8) {
+      setPasswordMessage({ type: 'error', text: 'New password must be at least 8 characters.' });
+      return;
+    }
     if (password !== confirmPassword) {
       setPasswordMessage({ type: 'error', text: 'Passwords do not match.' });
       return;
@@ -69,11 +73,11 @@ export default function ProfileView() {
 
     setSavingPassword(true);
     try {
-      await updatePassword({ password, confirmPassword, code });
+      await updatePassword({ oldPassword: currentPassword, newPassword: password });
       setPasswordMessage({ type: 'success', text: 'Password updated successfully.' });
       setPassword('');
       setConfirmPassword('');
-      setCode('');
+      setCurrentPassword('');
     } catch (err) {
       setPasswordMessage({ type: 'error', text: apiErrorMessage(err, 'Failed to update password.') });
     } finally {
@@ -179,7 +183,7 @@ export default function ProfileView() {
           </Button>
         </form>
 
-        {/* <form
+        <form
           onSubmit={handlePasswordSubmit}
           style={{ animationDelay: '120ms' }}
           className="card-premium animate-fade-in-up relative overflow-hidden p-4"
@@ -192,9 +196,18 @@ export default function ProfileView() {
             <h3 className="text-sm font-semibold text-slate-900">Change password</h3>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Enter a new password along with the verification code sent to your registered email.
+            Enter your current password, then choose a new one (at least 8 characters).
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <TextField
+              label="Current password"
+              type="password"
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              required
+              wrapperClassName="sm:col-span-2"
+            />
             <TextField
               label="New password"
               type="password"
@@ -209,7 +222,6 @@ export default function ProfileView() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
-            <TextField label="Verification code" value={code} onChange={(e) => setCode(e.target.value)} required />
           </div>
 
           {passwordMessage && <Message {...passwordMessage} className="mt-3" />}
@@ -217,7 +229,7 @@ export default function ProfileView() {
           <Button type="submit" icon={Save} loading={savingPassword} className="mt-4">
             {savingPassword ? 'Updating…' : 'Update password'}
           </Button>
-        </form> */}
+        </form>
       </div>
     </div>
   );

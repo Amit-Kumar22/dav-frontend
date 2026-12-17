@@ -129,18 +129,21 @@ export interface AddStaffPayload {
   subjectId: number;
 }
 
-// Wrapped in {statusCode, success, message, result} — result is the plain
-// success message/temp-password string returned by the backend, not an entity.
-interface AddStaffResponse {
-  statusCode: number;
-  success: boolean;
-  message: string;
-  result: string;
+/** The new login and its one-time temporary password, to hand to the staff member. */
+export interface StaffCredentials {
+  email: string;
+  temporaryPassword: string;
 }
 
-export const addStaff = async (data: AddStaffPayload): Promise<string> => {
-  const response = await api.post<AddStaffResponse>(API_ENDPOINTS.ADMIN.ADD_STAFF, data);
+export const addStaff = async (data: AddStaffPayload): Promise<StaffCredentials> => {
+  const response = await api.post<{ result: StaffCredentials }>(API_ENDPOINTS.ADMIN.ADD_STAFF, data);
   return response.data.result;
+};
+
+/** Sets a new temporary password for a user and returns it (shown once). */
+export const resetUserPassword = async (userId: number): Promise<string> => {
+  const response = await api.post<{ result: { temporaryPassword: string } }>(API_ENDPOINTS.ADMIN.RESET_PASSWORD(userId));
+  return response.data.result.temporaryPassword;
 };
 
 export interface StaffMember {

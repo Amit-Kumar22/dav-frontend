@@ -2,7 +2,9 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import { Check, CheckCircle2, Users } from 'lucide-react';
-import { addStaff, type AddStaffPayload, type StaffRole } from '@/lib/schoolService';
+import { addStaff, type AddStaffPayload, type StaffCredentials, type StaffRole } from '@/lib/schoolService';
+import CredentialsBox from '@/components/staff/CredentialsBox';
+import { getUserRole } from '@/lib/auth';
 import { getClasses, type SchoolClass } from '@/lib/classService';
 import { getSubjects, type Subject } from '@/lib/subjectService';
 import { apiErrorMessage } from '@/lib/api';
@@ -43,7 +45,7 @@ export default function StaffFormModal({
   const [classIds, setClassIds] = useState<Set<number>>(new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [created, setCreated] = useState<StaffCredentials | null>(null);
 
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -107,8 +109,7 @@ export default function StaffFormModal({
     setSaving(true);
     setError('');
     try {
-      const result = await addStaff(payload);
-      setSuccessMessage(result || 'Staff member added successfully.');
+      setCreated(await addStaff(payload));
     } catch (err) {
       setError(apiErrorMessage(err, 'Failed to add staff member.'));
     } finally {
@@ -116,7 +117,7 @@ export default function StaffFormModal({
     }
   };
 
-  if (successMessage) {
+  if (created) {
     return (
       <Modal
         icon={CheckCircle2}
@@ -130,7 +131,8 @@ export default function StaffFormModal({
           </Button>
         }
       >
-        <p className="text-center text-sm text-slate-500">{successMessage}</p>
+        <p className="mb-3 text-center text-sm text-slate-500">Staff member added. Share these login details with them.</p>
+        <CredentialsBox email={created.email} password={created.temporaryPassword} />
       </Modal>
     );
   }
@@ -160,7 +162,7 @@ export default function StaffFormModal({
           <SelectField label="Role" value={form.role} onChange={(e) => setField('role', e.target.value as StaffRole)}>
             <option value="TEACHER">Teacher</option>
             <option value="STAFF">Staff</option>
-            <option value="ADMIN">Admin</option>
+            {getUserRole() === 'SUPERADMIN' && <option value="ADMIN">Admin</option>}
           </SelectField>
 
           <TextField

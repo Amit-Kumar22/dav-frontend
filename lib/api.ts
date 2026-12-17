@@ -120,9 +120,8 @@ export const updateProfile = async (data: UpdateProfilePayload) => {
 };
 
 export interface UpdatePasswordPayload {
-  password: string;
-  confirmPassword: string;
-  code: string;
+  oldPassword: string;
+  newPassword: string;
 }
 
 export const updatePassword = async (data: UpdatePasswordPayload) => {
