@@ -102,7 +102,7 @@ export default function StaffClassPage() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {Array.from({ length: 10 }).map((_, i) => (
             <div key={`skeleton-${i}`} className="card-premium p-3">
               <div className="flex items-center gap-2">
@@ -123,7 +123,7 @@ export default function StaffClassPage() {
           <p className="text-xs text-slate-500">Add the first class to get started.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {items.map((item) => {
             const teacher = classTeacherFor(item.id);
             return (
@@ -138,7 +138,7 @@ export default function StaffClassPage() {
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-premium-sm transition-transform duration-300 group-hover:scale-110">
                       <GraduationCap size={14} />
                     </span>
-                    <p className="truncate text-sm font-semibold text-slate-900">{item.className}</p>
+                    <p className="text-sm leading-snug font-semibold break-words text-slate-900">{item.className}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-0.5">
                     <IconButton icon={UserCog} label="Assign teacher" size="sm" onClick={() => setAssigningItem(item)} />

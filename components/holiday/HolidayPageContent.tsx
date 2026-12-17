@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { getUserRole } from '@/lib/auth';
 import { apiErrorMessage } from '@/lib/api';
 import { deleteHoliday, getHolidays, type Holiday } from '@/lib/holidayService';
 import SetPageTitle from '@/components/dashboard/SetPageTitle';
@@ -14,6 +15,9 @@ const formatDate = (value: string) => (value ? new Date(value).toLocaleDateStrin
 
 /** Shared holiday-management page — rendered from both /staff/holiday and /teacher/holiday, same as FeeStructurePageContent. */
 export default function HolidayPageContent() {
+  // Holidays are set by the school office; teachers see the list read-only.
+  const role = getUserRole();
+  const canManage = role === 'SUPERADMIN' || role === 'ADMIN' || role === 'PRINCIPAL';
   const [items, setItems] = useState<Holiday[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -96,7 +100,7 @@ export default function HolidayPageContent() {
       accessor: (item) => (item.active ? 1 : 0),
       render: (item) => <StatusBadge active={item.active} />,
     },
-    {
+    ...(!canManage ? [] : [{
       key: 'actions',
       header: 'Actions',
       align: 'right',
@@ -124,18 +128,20 @@ export default function HolidayPageContent() {
           />
         </div>
       ),
-    },
+    } as DataTableColumn<Holiday>]),
   ];
 
   return (
     <div className="space-y-4">
       <SetPageTitle title="Holidays" />
 
-      <div className="flex justify-end">
-        <Button icon={Plus} onClick={openCreateModal}>
-          Add holiday
-        </Button>
-      </div>
+      {canManage && (
+        <div className="flex justify-end">
+          <Button icon={Plus} onClick={openCreateModal}>
+            Add holiday
+          </Button>
+        </div>
+      )}
 
       {error && (
         <div className="animate-fade-in-up rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">

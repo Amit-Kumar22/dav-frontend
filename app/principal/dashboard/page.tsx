@@ -111,7 +111,7 @@ export default function PrincipalDashboard() {
         <p className="text-sm text-slate-500">Welcome back{user?.fullName ? `, ${user.fullName}` : ''}! Here&apos;s what&apos;s happening today.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <StatCard index={0} icon={GraduationCap} label="Total Students" value={`${summary?.totalStudents ?? '—'}`} />
         <StatCard index={1} icon={Users} label="Total Teachers" value={`${summary?.totalTeachers ?? '—'}`} />
         <StatCard index={2} icon={BookOpen} label="Total Classes" value={`${summary?.totalClasses ?? '—'}`} />

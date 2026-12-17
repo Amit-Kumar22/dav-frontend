@@ -32,7 +32,7 @@ export default function StatCard({
   return (
     <div
       style={{ animationDelay: `${index * 60}ms` }}
-      className={`card-premium animate-fade-in-up group relative overflow-hidden p-5 transition-all duration-300 hover:-translate-y-1 ${c.glow}`}
+      className={`card-premium animate-fade-in-up group relative overflow-hidden p-4 transition-all sm:p-5 duration-300 hover:-translate-y-1 ${c.glow}`}
     >
       <span className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${c.bar} opacity-0 transition-opacity duration-300 group-hover:opacity-100`} />
       <div className="flex items-start gap-3.5">
@@ -42,8 +42,9 @@ export default function StatCard({
           <Icon size={19} />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-slate-600">{label}</p>
-          <p className="mt-1.5 truncate text-2xl font-bold tracking-tight text-slate-900">{value}</p>
+          {/* Wrap instead of truncating: labels and amounts must stay readable at every width. */}
+          <p className="text-sm leading-snug font-medium break-words text-slate-600">{label}</p>
+          <p className="mt-1.5 text-xl leading-tight font-bold tracking-tight break-words text-slate-900 sm:text-2xl">{value}</p>
         </div>
       </div>
     </div>
