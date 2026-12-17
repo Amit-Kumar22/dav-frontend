@@ -6,9 +6,11 @@ import { ChevronsLeft, ChevronsRight, GraduationCap, LogOut, X } from 'lucide-re
 import { useTheme } from '@/contexts/ThemeContext';
 import { getNavItems, ROLE_LABELS } from './navConfig';
 import type { Role } from '@/lib/auth';
+import { isPathEnabled, type FeatureMap } from '@/lib/features';
 
 interface SidebarProps {
   role: Role;
+  features: FeatureMap;
   open: boolean;
   collapsed: boolean;
   onToggleCollapsed: () => void;
@@ -22,10 +24,10 @@ interface SidebarProps {
  * theme (--color-navbar-bg etc.) — those only apply to the public marketing
  * site. The internal tool keeps one constant look no matter what theme is active.
  */
-export default function Sidebar({ role, open, collapsed, onToggleCollapsed, onClose, onLogout }: SidebarProps) {
+export default function Sidebar({ role, features, open, collapsed, onToggleCollapsed, onClose, onLogout }: SidebarProps) {
   const pathname = usePathname();
   const { theme } = useTheme();
-  const navItems = getNavItems(role);
+  const navItems = getNavItems(role).filter((item) => isPathEnabled(item.href, features));
 
   return (
     <>

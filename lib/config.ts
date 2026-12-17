@@ -295,6 +295,7 @@ export const API_ENDPOINTS = {
   // /v1/free/, but it's public all the same. See lib/freeService.ts.
   FREE: {
     WEBSITE_CONTENT: '/v1/website-content',
+    FEATURES: '/v1/free/features',
   },
   // Website Settings — CMS-style endpoints behind the marketing site, all
   // sharing the same LIST/CREATE/GET/UPDATE/DELETE shape. See lib/websiteSettingService.ts.

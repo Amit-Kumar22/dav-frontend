@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { Lock } from 'lucide-react';
 import { logoutUser } from '@/lib/api';
 import { clearAuth, getUser, type Role, type SessionUser } from '@/lib/auth';
+import { getCachedFeatures, getFeatures, isPathEnabled, type FeatureMap } from '@/lib/features';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import { PageTitleProvider } from './PageTitleContext';
@@ -18,10 +21,16 @@ export default function AppShell({ role, children }: AppShellProps) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [features, setFeatures] = useState<FeatureMap>({});
+  const pathname = usePathname();
 
   useEffect(() => {
     setUser(getUser());
     setCollapsed(localStorage.getItem(COLLAPSE_STORAGE_KEY) === '1');
+    setFeatures(getCachedFeatures());
+    getFeatures()
+      .then(setFeatures)
+      .catch(() => {});
   }, []);
 
   const toggleCollapsed = () => {
@@ -55,6 +64,7 @@ export default function AppShell({ role, children }: AppShellProps) {
       <div className="flex h-screen overflow-hidden bg-canvas">
         <Sidebar
           role={role}
+          features={features}
           open={sidebarOpen}
           collapsed={collapsed}
           onToggleCollapsed={toggleCollapsed}
@@ -64,7 +74,17 @@ export default function AppShell({ role, children }: AppShellProps) {
 
         <div className="flex h-screen flex-1 flex-col overflow-hidden">
           <Topbar user={user} onOpenSidebar={() => setSidebarOpen(true)} onLogout={handleLogout} />
-          <main className="scrollbar-thin flex-1 overflow-y-auto p-4 sm:p-6">{children}</main>
+          <main className="scrollbar-thin flex-1 overflow-y-auto p-4 sm:p-6">
+            {isPathEnabled(pathname, features) ? (
+              children
+            ) : (
+              <div className="card-premium flex flex-col items-center gap-2 px-4 py-16 text-center">
+                <Lock size={24} className="text-slate-400" />
+                <p className="text-sm font-semibold text-slate-900">This feature is not included in your school&apos;s plan</p>
+                <p className="text-xs text-slate-500">Please contact your software provider to add it.</p>
+              </div>
+            )}
+          </main>
         </div>
       </div>
     </PageTitleProvider>
