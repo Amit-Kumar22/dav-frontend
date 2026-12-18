@@ -123,6 +123,11 @@ export default function MandatoryPublicDisclosurePage() {
 
   if (site.loading || disclosure === undefined) return <SiteSkeleton />;
 
+  const heroImage = disclosure?.heroImage
+    ? fileUrl(disclosure.heroImage)
+    : site.heroSlides.find((slide) => slide.backgroundImageUrl?.trim())
+        ?.backgroundImageUrl;
+
   // Header/footer links point at home-page anchors; from here they must go back to the home page.
   const navItems = site.navItems.map((item) =>
     item.url?.startsWith("#") ? { ...item, url: `/${item.url}` } : item,
@@ -144,8 +149,19 @@ export default function MandatoryPublicDisclosurePage() {
       />
 
       <main className="flex-1">
-        <section className="bg-gradient-to-br from-primary to-primary/80 text-white">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <section className="relative isolate overflow-hidden bg-primary text-white">
+          {heroImage && (
+            // eslint-disable-next-line @next/next/no-img-element -- CMS image from the school's own uploads
+            <img
+              src={heroImage}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 -z-20 h-full w-full object-cover"
+            />
+          )}
+          {/* Darkens the photo so the white heading stays readable, with a hint of the school colour. */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/65 to-primary/45" />
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
             <Link
               href="/"
               className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium opacity-80 hover:opacity-100"

@@ -34,6 +34,8 @@ export interface DisclosureResult {
 
 export interface Disclosure {
   updatedOn?: string;
+  /** Banner photo (file name or URL); defaults to the site's first hero slide. */
+  heroImage?: string;
   /** The signed Appendix-IX form itself. */
   form?: DisclosureDocument;
   general: DisclosureRow[];
