@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Download, GraduationCap, Menu, X } from 'lucide-react';
+import { ArrowRight, Download, FileCheck2, GraduationCap, Menu, X } from 'lucide-react';
 import type { WebsiteHeader } from '@/lib/websiteSettingService';
 import type { WebsiteNavigationItem } from '@/lib/freeService';
 import SiteImage from '@/components/site/primitives/SiteImage';
 import type { SiteBrochure } from '@/components/site/useSiteContent';
+import { DISCLOSURE_PATH, useDisclosure } from '@/lib/disclosure';
 
 interface SiteHeaderProps {
   header: WebsiteHeader | null;
@@ -34,6 +35,8 @@ export default function SiteHeader({ header, navItems, schoolName, tagline, broc
   // Only the phone menu is CMS-toggleable; the desktop nav always renders.
   const mobileMenuEnabled = header?.mobileMenuEnabled !== false;
   const centerNav = navAlign === 'center';
+  // Only schools that publish a CBSE disclosure get the button.
+  const hasDisclosure = Boolean(useDisclosure());
 
   return (
     <header
@@ -85,6 +88,14 @@ export default function SiteHeader({ header, navItems, schoolName, tagline, broc
         </nav>
 
         <div className={`flex items-center gap-2 ${centerNav ? 'xl:justify-end' : ''}`}>
+          {hasDisclosure && (
+            <Link
+              href={DISCLOSURE_PATH}
+              className="hidden items-center gap-1.5 rounded-full border border-current/25 px-4 py-2.5 text-[13px] font-bold uppercase tracking-wide opacity-90 transition-all hover:-translate-y-0.5 hover:opacity-100 md:inline-flex"
+            >
+              <FileCheck2 size={15} /> Mandatory Disclosure
+            </Link>
+          )}
           {brochure && (
             <a
               href={brochure.url}
@@ -136,6 +147,15 @@ export default function SiteHeader({ header, navItems, schoolName, tagline, broc
                 {item.label}
               </a>
             ))}
+            {hasDisclosure && (
+              <Link
+                href={DISCLOSURE_PATH}
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded px-2 py-2 font-medium uppercase tracking-wide opacity-90 transition-colors hover:bg-current/10 hover:opacity-100"
+              >
+                <FileCheck2 size={15} /> Mandatory Disclosure
+              </Link>
+            )}
             {brochure && (
               <a
                 href={brochure.url}
